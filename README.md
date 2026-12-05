@@ -30,8 +30,6 @@ Two DLLs in the Quicken program folder, patched byte-for-byte in place:
     online auth path stops launching the Quicken ID sign-in/sign-up web panel
     (the white screen). Patched IL byte `0x73` -> `0x2A` at a fixed offset.
 
-All of these changes are required together; each was verified by removing it.
-
 It also:
 
 - renames `quickenPatch.exe` to `quickenPatch.exe.disabled` so the auto-updater
