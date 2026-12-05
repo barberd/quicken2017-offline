@@ -41,13 +41,25 @@ It also:
 
 ## Usage
 
-Close Quicken first. Back up your `.QDF` data files. Then, as Administrator:
+1. Download `quicken2017-offline.zip` from the [Releases](../../releases) page.
+2. Right-click the zip, choose **Extract All**, and extract it to a folder
+   (for example your Desktop).
+3. **Close Quicken** if it is running. Back up your `.QDF` data files.
+4. In the extracted folder, right-click **`patch.cmd`** and choose
+   **Run as administrator**. Follow the prompt.
+
+To undo the patch later, right-click **`restore.cmd`** and choose
+**Run as administrator**.
+
+### Command-line options
+
+Both `.cmd` files just elevate and run `patch.ps1`. You can pass options:
 
 ```
-patch.cmd                      patch, disable updater, update QUICKEN.INI
-patch.cmd -KeepUpdater         same, but leave quickenPatch.exe enabled
+patch.cmd                            patch, disable updater, update QUICKEN.INI
+patch.cmd -KeepUpdater               same, but leave quickenPatch.exe enabled
 patch.cmd -QuickenDir "D:\Quicken"   non-default install location
-restore.cmd                    undo everything
+restore.cmd                          undo everything
 ```
 
 The script finds the Quicken folder from `QUICKEN.INI` and the usual Program
