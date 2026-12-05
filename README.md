@@ -8,7 +8,7 @@ This patcher makes an **already installed** Quicken 2017 usable offline. It **do
 
 You must already have Quicken 2017 installed.
 
-Use your original Quicken 2017 installation media (Deluxe, Premier, Starter, or Home & Business) to install Quicken 2017.
+Use your original Quicken 2017 installation media to install Quicken 2017.
 
 Start it and allow its built-in updater to patch it up to the last release 20.6.
 
@@ -78,11 +78,9 @@ bytes, and verifies the result hash (restoring the backup if it's wrong).
 | R20.6 | QuickenServices.dll | 32d82fc8692f072625c29b1a542a3a2b | 13e6bde6d7a67c077b8633addace1e25 |
 
 `qwmain.dll` and `QuickenServices.dll` are shared program files and the R20.5/R20.6
-patches are version-wide, not SKU-specific, so the same hashes are expected across
-all Quicken 2017 editions. The hashes above were captured from a Deluxe install; if
-your (Premier, Starter, or Home & Business) install reports different hashes, the
-script will stop without changing anything, so please open an issue with the hashes
-it prints.
+patches are version-wide, so the same hashes are expected across Quicken 2017
+installs. If your install reports different hashes, the script stops without
+changing anything; please open an issue with the hashes it prints.
 
 ## Alternatives to getting your old Quicken 2017 working
 
