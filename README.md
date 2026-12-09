@@ -49,6 +49,10 @@ It also:
 To undo the patch later, right-click **`restore.cmd`** and choose
 **Run as administrator**.
 
+### If right-click **Run as administrator** doesn't work
+
+Sometimes the right-click **Run as administrator** doesn't work. In this case go to your search bar or start menu, type in 'cmd'. When Windows finds cmd.exe, right click this and run it as administrator. Use the command line to cd into the directory you extracted the zip, and then run patch.com there.
+
 ### Command-line options
 
 Both `.cmd` files just elevate and run `patch.ps1`. You can pass options:
