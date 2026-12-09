@@ -51,7 +51,7 @@ To undo the patch later, right-click **`restore.cmd`** and choose
 
 ### If right-click **Run as administrator** doesn't work
 
-Sometimes the right-click **Run as administrator** doesn't work. In this case go to your search bar or start menu, type in 'cmd'. When Windows finds cmd.exe, right click this and run it as administrator. Use the command line to cd into the directory you extracted the zip, and then run patch.com there.
+Sometimes the right-click **Run as administrator** doesn't work. In this case go to your search bar or start menu, type in 'cmd'. When Windows finds cmd.exe, right click this and run it as administrator. Use the command line to cd into the directory you extracted the zip, and then run patch.cmd there.
 
 ### Command-line options
 
