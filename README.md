@@ -12,7 +12,7 @@ Use your original Quicken 2017 installation media to install Quicken 2017.
 
 Start it and allow its built-in updater to patch it up to the last release 20.6.
 
-If online patching no longer works either because Quicken is no longer running their patch service, or your machine does not have Internet access, obtain and run QW2017R20.5MPatch.EXE to get it up to 20.5 or QW2017R20.6Patch.EXE to get it up to 20.6; both should be available on archive.org.
+If online patching no longer works either because Quicken is no longer running their patch service, or your machine does not have Internet access, obtain and run QW2017R20.5MPatch.EXE to get it up to 20.5 or QW2017R20.6Patch.EXE to get it up to 20.6; both should be available on archive.org; search "Quicken 2017 patch".
 
 ## What it changes
 
