@@ -16,19 +16,16 @@ If online patching no longer works either because Quicken is no longer running t
 
 ## What it changes
 
-Two DLLs in the Quicken program folder, patched byte-for-byte in place:
+One file in the Quicken program folder, patched by a single byte in place:
 
-- `qwmain.dll`
-  - `AuthResource::IsSignedUp()` returns true, which satisfies the native
-    registration check (`RegistrationRemind` -> `StartFirstUseExpFlow`) so it
-    does not launch the first-use registration wizard (`55 8B EC` -> `B0 01 C3`).
-  - The call that shows the "Connected Services expired" window is removed
-    (`E8 <rel32>` -> `90 90 90 90 90`). The product still behaves as discontinued
-    (online features stay off); it just doesn't nag.
-- `QuickenServices.dll`
-  - `AuthenticationServices.RequestAuthHeaders` returns immediately, so the
-    online auth path stops launching the Quicken ID sign-in/sign-up web panel
-    (the white screen). Patched IL byte `0x73` -> `0x2A` at a fixed offset.
+- `qw.exe`
+  - The WPF main-window content setter `set_UserControlContent` is made to
+    return immediately (its first IL instruction `ldarg.0` `0x02` is changed to
+    `ret` `0x2A`). This is the chokepoint that swaps the main window over to the
+    Quicken ID sign-in overlay, so the overlay (the blank/white screen) is never
+    rendered. Everything else is left stock: the app keeps its true,
+    unauthenticated state; online features stay off; it just never shows the
+    sign-in screen.
 
 It also:
 
@@ -65,24 +62,22 @@ restore.cmd                          undo everything
 ```
 
 The script finds the Quicken folder from `QUICKEN.INI` and the usual Program
-Files locations. It hashes `qwmain.dll` and `QuickenServices.dll` and refuses to
-run on anything other than Quicken 2017 R20.5 or R20.6. Before each file it also
-checks the surrounding bytes, backs the file up as `<name>.prepatch`, writes the
-bytes, and verifies the result hash (restoring the backup if it's wrong).
+Files locations. It hashes `qw.exe` and refuses to run on anything other than
+Quicken 2017 R20.5 or R20.6. Before patching it also checks the surrounding
+bytes, backs the file up as `qw.exe.prepatch`, writes the byte, and verifies the
+result hash (restoring the backup if it's wrong).
 
 ## Supported versions
 
 | Release | File | stock MD5 | patched MD5 |
 |---|---|---|---|
-| R20.5 | qwmain.dll | 797fd628f77f80a55269c7a60b74c681 | 7dee9787f3c38a7f0c0d774e3c997756 |
-| R20.5 | QuickenServices.dll | fb00362ff08becb43886e93b0533c608 | d8ededde2f2563908a6d34e1df826ec3 |
-| R20.6 | qwmain.dll | 2003bec66c03c18db36cdf03709f069a | ff4b3264ca48fa5ac6831b019ff5abef |
-| R20.6 | QuickenServices.dll | 32d82fc8692f072625c29b1a542a3a2b | 13e6bde6d7a67c077b8633addace1e25 |
+| R20.5 | qw.exe | 48c8bfc0abe3ca991ab1fbd8e175418b | e5eeb51104214589a101bdd2b8c029ab |
+| R20.6 | qw.exe | 8b7ce0ecaf8703b56ba1b833dff3c6bf | 0b5b9909542320abf6878b7d038458eb |
 
-`qwmain.dll` and `QuickenServices.dll` are shared program files and the R20.5/R20.6
-patches are version-wide, so the same hashes are expected across Quicken 2017
-installs. If your install reports different hashes, the script stops without
-changing anything; please open an issue with the hashes it prints.
+`qw.exe` is a shared program file and the patch is version-wide, so the same
+hashes are expected across Quicken 2017 installs. If your install reports a
+different hash, the script stops without changing anything; please open an issue
+with the hash it prints.
 
 ## Alternatives to getting your old Quicken 2017 working
 

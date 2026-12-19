@@ -19,36 +19,42 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 
+# The only binary change is a single IL byte in qw.exe: the WPF main-window
+# content setter 'set_UserControlContent' is made to return immediately
+# (IL[0] ldarg.0 0x02 -> ret 0x2A), so the Quicken ID sign-in overlay is never
+# rendered into the main window. This leaves all other logic (including the
+# true, unauthenticated state) intact and does not depend on faking a
+# signed-up/registered state, so it also suppresses the white screen on data
+# files that carry a dataset/registration flag.
+#
+# The setter lives in the embedded managed 'qw' assembly at the same file
+# offset (0x14320) in both R20.5 and R20.6 (the managed method is byte-identical
+# across the two releases; the file-size difference is elsewhere).
+#
 # For each release and file: stock MD5, patched MD5, and the byte edits.
-# Each edit is Offset (int), Pre (6 context bytes before), Old, New. Pre/Old/New are hex strings.
+# Each edit is Offset (int), Pre (context bytes immediately before Offset),
+# Old, New. Pre/Old/New are hex strings; Pre is verified before patching.
 $Releases = @{
     'R20.5' = @{
-        'qwmain.dll' = @{
-            Stock = '797fd628f77f80a55269c7a60b74c681'; Patched = '7dee9787f3c38a7f0c0d774e3c997756'
+        'qw.exe' = @{
+            Stock = '48c8bfc0abe3ca991ab1fbd8e175418b'; Patched = 'e5eeb51104214589a101bdd2b8c029ab'
             Edits = @(
-                @{ Offset = 0x92F9E; Pre = '50be5b105dc3'; Old = '558bec';       New = 'b001c3' },
-                @{ Offset = 0x3D4BE1; Pre = 'ffff84c07407'; Old = 'e87af90b00';   New = '9090909090' }
+                @{ Offset = 0x14320; Pre = '03007900000000000000'; Old = '02'; New = '2a' }
             )
-        }
-        'QuickenServices.dll' = @{
-            Stock = 'fb00362ff08becb43886e93b0533c608'; Patched = 'd8ededde2f2563908a6d34e1df826ec3'
-            Edits = @( @{ Offset = 0x1C20; Pre = '00001a000011'; Old = '73'; New = '2a' } )
         }
     }
     'R20.6' = @{
-        'qwmain.dll' = @{
-            Stock = '2003bec66c03c18db36cdf03709f069a'; Patched = 'ff4b3264ca48fa5ac6831b019ff5abef'
+        'qw.exe' = @{
+            Stock = '8b7ce0ecaf8703b56ba1b833dff3c6bf'; Patched = '0b5b9909542320abf6878b7d038458eb'
             Edits = @(
-                @{ Offset = 0x92A89; Pre = '50be5b105dc3'; Old = '558bec';       New = 'b001c3' },
-                @{ Offset = 0x3D4B70; Pre = 'ffff84c07407'; Old = 'e88bfd0b00';   New = '9090909090' }
+                @{ Offset = 0x14320; Pre = '03007900000000000000'; Old = '02'; New = '2a' }
             )
-        }
-        'QuickenServices.dll' = @{
-            Stock = '32d82fc8692f072625c29b1a542a3a2b'; Patched = '13e6bde6d7a67c077b8633addace1e25'
-            Edits = @( @{ Offset = 0x1C20; Pre = '00001a000011'; Old = '73'; New = '2a' } )
         }
     }
 }
+
+# Files this patcher touches (used for detection, patch, backup, and restore).
+$TargetFiles = @('qw.exe')
 
 function Get-Md5([string]$Path) {
     $md5 = [System.Security.Cryptography.MD5]::Create()
@@ -77,9 +83,9 @@ if (-not $QuickenDir) {
     }
     if (${env:ProgramFiles(x86)}) { $candidates += (Join-Path ${env:ProgramFiles(x86)} 'Quicken') }
     $candidates += (Join-Path $env:ProgramFiles 'Quicken')
-    foreach ($c in $candidates) { if (Test-Path (Join-Path $c 'qwmain.dll')) { $QuickenDir = $c; break } }
+    foreach ($c in $candidates) { if (Test-Path (Join-Path $c 'qw.exe')) { $QuickenDir = $c; break } }
 }
-if (-not $QuickenDir -or -not (Test-Path (Join-Path $QuickenDir 'qwmain.dll'))) {
+if (-not $QuickenDir -or -not (Test-Path (Join-Path $QuickenDir 'qw.exe'))) {
     throw "Quicken folder not found. Pass -QuickenDir `"C:\path\to\Quicken`"."
 }
 Write-Host "Quicken folder: $QuickenDir"
@@ -91,7 +97,7 @@ $iniPath   = Join-Path $env:ProgramData 'Intuit\Quicken\Config\QUICKEN.INI'
 
 # ---------------------------------------------------------------- restore
 if ($Restore) {
-    foreach ($f in 'qwmain.dll', 'QuickenServices.dll') {
+    foreach ($f in $TargetFiles) {
         $dst = Join-Path $QuickenDir $f; $bak = "$dst.prepatch"
         if (Test-Path $bak) { Copy-Item $bak $dst -Force; Write-Host "Restored $f from $f.prepatch" }
         else { Write-Host "No backup for $f, left as is" }
@@ -114,7 +120,7 @@ foreach ($r in $Releases.Keys) {
 }
 if (-not $release) {
     Write-Host 'Installed files match neither R20.5 nor R20.6 (stock or patched):'
-    foreach ($f in 'qwmain.dll', 'QuickenServices.dll') { Write-Host ("  {0}: {1}" -f $f, (Get-Md5 (Join-Path $QuickenDir $f))) }
+    foreach ($f in $TargetFiles) { Write-Host ("  {0}: {1}" -f $f, (Get-Md5 (Join-Path $QuickenDir $f))) }
     throw 'Unknown version. Nothing changed. This patcher supports Quicken 2017 R20.5 and R20.6 only.'
 }
 Write-Host "Detected release: $release"

@@ -1,5 +1,5 @@
 @echo off
-rem Undo patch.cmd: restore qwmain.dll, QuickenServices.dll, QUICKEN.INI and quickenPatch.exe. Run as Administrator.
+rem Undo patch.cmd: restore qw.exe, QUICKEN.INI and quickenPatch.exe. Run as Administrator.
 net session >nul 2>&1
 if errorlevel 1 (
   echo This script must be run as Administrator. Right-click restore.cmd and choose "Run as administrator".
