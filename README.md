@@ -4,6 +4,8 @@ Quicken 2017 was the last version sold with a non-subscription license. However,
 
 This patcher makes an **already installed** Quicken 2017 usable offline. It **does not contain or distribute any Quicken files** — it modifies the files already on your machine.
 
+If you find this utility useful, starring the repo helps other people find it.
+
 ## Installation Requirements
 
 You must already have Quicken 2017 installed.
